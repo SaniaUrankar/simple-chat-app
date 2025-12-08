@@ -170,6 +170,9 @@ function bindUi() {
   const addContactBtn = document.getElementById("addContactBtn");
   if (addContactBtn) addContactBtn.addEventListener("click", addContactPrompt);
 
+  const createGroupBtn = document.getElementById("createGroupBtn");
+  if (createGroupBtn) createGroupBtn.addEventListener("click", createGroupPrompt);
+
 
   const userSearch = document.getElementById("userSearch");
   if (userSearch) userSearch.addEventListener("input", filterUserList);
@@ -393,7 +396,6 @@ async function sendMessage() {
     const saved = await res.json();
 
     if (socket && saved) {
-      saved.room = [saved.senderId, saved.receiverId].sort().join("_");
       socket.emit("sendMessage", saved);
     }
   } catch (error) {
@@ -421,7 +423,7 @@ function appendMessageToUI(msg, incoming = true) {
 
   if (msg.fileUrl) {
     const a = document.createElement("a");
-    a.href = msg.fileUrl.startsWith('/') ? window.location.origin + msg.fileUrl : msg.fileUrl;
+    a.href = "http://localhost:5000" + msg.fileUrl;
     a.target = "_blank";
     a.innerText = msg.fileName || "Attachment";
     wrap.appendChild(a);
@@ -474,7 +476,6 @@ async function uploadFileAndSend() {
     const saved = await r.json();
 
     if (socket && saved) {
-      saved.room = [saved.senderId, saved.receiverId].sort().join('_');
       socket.emit('sendMessage', saved);
     }
 
@@ -502,6 +503,33 @@ function addContactPrompt() {
   });
   renderUsersList(usersCache);
 }
+
+async function createGroupPrompt() {
+  const groupName = prompt("Group name:");
+  if (!groupName) return;
+
+  // Simple: add all current users + self, filter valid ObjectIds
+  const participants = usersCache.map(u => u._id).filter(id => /^[a-f\d]{24}$/i.test(id));
+  participants.push(myself._id);
+
+  try {
+    const res = await fetch(`${API}/messages/conversation/group`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ groupName, participants, createdBy: myself._id })
+    });
+    if (res.ok) {
+      alert('Group created!');
+      // Optionally refresh contacts, but since groups are not in contacts yet, maybe later
+    } else {
+      alert('Error creating group');
+    }
+  } catch (err) {
+    console.error('createGroupPrompt error', err);
+    alert('Error creating group');
+  }
+}
+
 
 /* ============================================================
    INVITE FRIEND

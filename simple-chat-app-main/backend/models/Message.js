@@ -1,12 +1,10 @@
 const mongoose = require("mongoose");
 
 const messageSchema = new mongoose.Schema({
-  senderId: String,
-  receiverId: String,
-  groupId: String,
+  conversationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Conversation' },
+  senderId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   text: String,
-  fileUrl: String,
-  fileName: String,
+  attachments: [{ type: String }], // array of URLs
   timestamp: { type: Date, default: Date.now }
 });
 

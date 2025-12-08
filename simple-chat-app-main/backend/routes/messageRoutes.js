@@ -12,4 +12,7 @@ router.get('/:myId/:otherId', async (req, res) => {
   return msgCtrl.getPrivateMessages(req, res);
 });
 
+router.get('/contacts/:userId', msgCtrl.getContacts);
+router.get('/conversation/:userId1/:userId2', msgCtrl.getOrCreateConversation);
+
 module.exports = router;
